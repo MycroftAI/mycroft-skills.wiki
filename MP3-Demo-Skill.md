@@ -1,5 +1,3 @@
-# MP3 Demo Skill
-
 ## Brief
 Simple example of playing MP3s from a local directory
 
