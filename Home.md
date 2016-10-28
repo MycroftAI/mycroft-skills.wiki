@@ -1,5 +1,5 @@
 ## Skills Pages
-* [Google GMail](google-gmail-skill)
-* [Mopidy Media Players](mopidy-media-players-skills)
-* [MP3 Demo](mp3-demo-skill)
-* [Wink](wink-skill)
+* [GMail](SKILL:-GMail)
+* [Mopidy Media Players](SKILL:-Mopidy-media-players)
+* [MP3 Demo](SKILL:-MP3-Demo)
+* [Wink](SKILL:-Wink)
