@@ -1,6 +1,3 @@
-# Mycroft Skills Wiki
-***
-
 ## Skills Pages
 * [Google GMail](google-gmail-skill)
 * [Mopidy Media Players](mopidy-media-players-skills)
