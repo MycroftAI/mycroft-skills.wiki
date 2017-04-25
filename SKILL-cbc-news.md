@@ -1,4 +1,4 @@
-# mycroft-skill-cbc
+# mycroft-skill-cbc-news
 A skill my MycroftAI that plays the latest cbc news
 
 ## DESCRIPTION:
