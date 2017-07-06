@@ -1,0 +1,1 @@
+This skill allows you to control Phillips Hue lights. See https://github.com/ChristopherRogers1991/mycroft-hue/blob/master/README.md for setup and usage info.
