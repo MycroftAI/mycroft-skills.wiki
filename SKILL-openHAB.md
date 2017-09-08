@@ -1,5 +1,5 @@
 ## Brief
-This skill adds [Openhab](http://www.openhab.org/) support to [Mycroft](https://mycroft.ai). 
+This skill adds [openHAB](http://www.openhab.org/) support to [Mycroft](https://mycroft.ai). 
 
 Some sample commands are:
 
@@ -12,7 +12,7 @@ Some sample commands are:
 Please read the README in its repo for more information about current version features and configuration.
 
 # Repo
-https://github.com/mortommy/skill-openhab
+https://github.com/openhab/openhab-mycroft
 
 # Author
 mortommy
