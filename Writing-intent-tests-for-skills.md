@@ -166,4 +166,124 @@ discover_tests.py ...................................................... [ 65%]
 
 ## Mocking your tests
 
-For cases where the skill needs to access an online resource or require logins or something it might be troublesome getting the skill
+For cases where the skill needs to access an online resource or require logins or something it might be troublesome getting the skill to run consistently it might be good to "mock" the calls to the external resource. To mock something means to replace an api call or similar with a faked copy.
+
+Here's a modified version of above skill using a *service*:
+
+```python
+class BestService():
+    track_dict = {
+        'bomb jack': 'http://remix.kwed.org/files/RKOfiles/Chronblom%20-%20Bomb%20Jack%20subtune%206%20(violin%20version).mp3',
+        'druid': 'http://remix.kwed.org/files/RKOfiles/Revel%20Craft%20-%20Druid.mp3',
+        'crazy comets':  'http://remix.kwed.org/files/RKOfiles/Makke%20-%20Crazy%20Comets%20(Komet%20Non-Stop).mp3',
+        'boulder dash': 'http://remix.kwed.org/files/RKOfiles/Mahoney%20-%20BoulderDash%20(Commodore%2069%20mix).mp3',
+        'garfield': 'http://remix.kwed.org/files/RKOfiles/Reyn%20Ouwehand%20-%20Garfield.mp3'
+    }
+
+    def __init__(self):
+        self.logged_in = False
+
+    def login(self, username, password):
+        """ Log in using username and password. """
+        if username == 'hello' and password == 'there':
+            self.logged_in = True
+        return self.logged_in
+
+    def get_top_five(self):
+        """ Get the top five tracks as dictionary. """
+        if not self.logged_in:
+            raise Exception('Not Logged in!')
+
+        return self.track_dict
+
+    def get_best(self):
+        """ Get url of the best track. """
+        if not self.logged_in:
+            raise Exception('Not Logged in!')
+
+        return self.track_dict['garfield']
+
+
+class C64RemixSkill(MycroftSkill):
+    """ Skill for playing Åke's favorite C64 Remixes. """
+    def initialize(self):
+        """ Connect to the mycroft audio service. """
+        self.audio_service = AudioService(self.emitter)
+        self.best = BestService()
+
+    @intent_handler(IntentBuilder('').require('Play').require('Best') \
+                    .require('Commodore'))
+    def handle_best(self, message):
+        # Log in to service if needed
+        if not self.best.logged_in:
+            self.best.login(self.settings.get('user', ''),
+                            self.settings.get('password', ''))
+
+        self.speak_dialog('PlayBest')
+        wait_while_speaking()
+        self.audio_service.play(self.best.get_best())
+
+    @intent_handler(IntentBuilder('').require('Play').require('All') \
+                    .require('Commodore'))
+    def handle_all(self, message):
+        # Log in to service if needed
+        if not self.best.logged_in:
+            self.best.login(self.settings.get('user', ''),
+                            self.settings.get('password', ''))
+        # Make a list of all track urls
+        tracks = list(self.best.get_top_five().values())
+        self.speak_dialog('PlayAll')
+        wait_while_speaking()
+        self.audio_service.play(tracks)
+
+
+def create_skill():
+    return C64RemixSkill()
+```
+
+When invoked the skill tries to login to the **BestService™** using username and password stored in the settings.json of the skill. (Could be from fetched from home.mycroft.ai for example). Then after that it tries to fetch the requested data.
+
+Running `single_test.py` when username and password are available in the settings works without problem, but with out them the tests fails. To allow a 3rd-party to test the skill the service can be mocked. Python provides `unittest.mock` with functions and objects helping with this.
+
+To add a mocking to your test the test framework gives you the option to add a special *test_runner*. This is a function that you provide that can execute code before and after running a test.
+
+To create a test runner create a `__init__.py` file in the test/ folder of your skill. The basic content should be
+
+```python
+from test.integrationtests.skills.skill_tester import SkillTest
+
+def test_runner(skill, example, emitter, loader):
+    return SkillTest(skill, example, emitter).run(loader)
+```
+
+Above will just run the test without any modifications, but to make the test above work without password we can extend it to the following
+
+```python
+from unittest.mock import MagicMock
+from test.integrationtests.skills.skill_tester import SkillTest
+
+def test_runner(skill, example, emitter, loader):
+
+    # Get the skill object from the skill path
+    s = [s for s in loader.skills if s and s.root_dir == skill]
+
+    # replace the best service with a mock
+    s[0].best = MagicMock()
+    # Set a valid return value for get_top_five
+    s[0].best.get_top_five.return_value = {
+        'one': 'http://example.com',
+        'two': 'http://example.com',
+        'three': 'http://example.com',
+        'four': 'http://example.com',
+        'five': 'http://example.com'
+    }
+
+    # Set a valid return value for get_best
+    s[0].best.get_best.return_value = "http://example.com"
+
+    return SkillTest(skill, example, emitter).run(loader)
+```
+
+Now the best service api will be replaced with a mock. The mock gets configured to return a dictionary when `get_top_five()` is called and an url string when `get_best()` is called.
+
+
