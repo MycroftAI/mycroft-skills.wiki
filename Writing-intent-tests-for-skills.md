@@ -241,6 +241,8 @@ def create_skill():
     return C64RemixSkill()
 ```
 
+This version of the example skill can be downloaded [here](https://drive.google.com/open?id=1YhDEvtp_ZAoeq9MuMJf0NCSvCH0p0ciO)
+
 When invoked the skill tries to login to the **BestService™** using username and password stored in the settings.json of the skill. (Could be from fetched from home.mycroft.ai for example). Then after that it tries to fetch the requested data.
 
 Running `single_test.py` when username and password are available in the settings works without problem, but with out them the tests fails. To allow a 3rd-party to test the skill the service can be mocked. Python provides `unittest.mock` with functions and objects helping with this.
@@ -286,4 +288,67 @@ def test_runner(skill, example, emitter, loader):
 
 Now the best service api will be replaced with a mock. The mock gets configured to return a dictionary when `get_top_five()` is called and an url string when `get_best()` is called.
 
+## More detailed tests
 
+The intent tests offer a couple of other capabilities for cases where there is no speech response from Mycroft. The intent.json file can contain instructions to check for certain adapt intents being triggered as well as specific messages on the message bus. The complete list of options can be found [here](https://mycroft.ai/documentation/skills/automatic-testing/).
+
+If we modify our skill to not give a speech response and only start playing the audio:
+
+```python
+    @intent_handler(IntentBuilder('').require('Play').require('Best') \
+                    .require('Commodore'))
+    def handle_best(self, message):
+        # Log in to service if needed
+        if not self.best.logged_in:
+            self.best.login(self.settings.get('user', ''),
+                            self.settings.get('password', ''))
+
+        self.audio_service.play(self.best.get_best())
+
+    @intent_handler(IntentBuilder('').require('Play').require('All') \
+                    .require('Commodore'))
+    def handle_all(self, message):
+        # Log in to service if needed
+        if not self.best.logged_in:
+            self.best.login(self.settings.get('user', ''),
+                            self.settings.get('password', ''))
+        # Make a list of all track urls
+        tracks = list(self.best.get_top_five().values())
+        self.audio_service.play(tracks)
+```
+
+our previous tests will fail. we now have two options. We can check that the adapt intent gets triggered and we can check that a message is sent to the audio system to start playing a track.
+
+This is a check that adapt triggers the correct intent for the utterance "play all commodore 64 remixes":
+
+```json
+{
+  "utterance": "play the top five commodore remixes",
+  "intent_type": "handle_all",
+  "intent": {
+    "All": "top 5",
+    "Commodore": "commodore"
+  }
+}
+```
+
+This will match the intent type "handle_all" and it expects that the keyword All should be identified as "top 5" and the keyword Commodore is identified as "commodore".
+
+the intent type `handle_all` comes from the handler method:
+
+```python
+    @intent_handler(IntentBuilder('').require('Play').require('All') \
+                    .require('Commodore'))
+    def handle_all(self, message):
+```
+
+To check that the `handle_best` intent starts playback an intent test file can be written
+
+```json
+{
+  "utterance": "play the best commodore remix",
+  "expected_data": {
+    "__type__": "mycroft.audio.service.play",
+  }
+}
+```
