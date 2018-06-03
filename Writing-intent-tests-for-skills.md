@@ -31,7 +31,7 @@ If you have an old installation the packages listed in `test-requirements.txt` m
 The test scripts are:
 
 `discover_test.py` - A pytest script to run all tests in a skills folder.
-`pytest discover_test.py /opt/mycroft/skills/` will find all skill tests in the `/opt/mycroft/skills` folder.
+`pytest discover_test.py` will find all skill tests in the default skills folder.
 
 `single_test.py` - Run tests for a single skill.
 `python single_test.py /opt/mycroft/skills/mycroft-datetime.mycroftai` will run all tests for The datetime skill.
