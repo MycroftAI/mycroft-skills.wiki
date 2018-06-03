@@ -26,6 +26,8 @@ This file should be placed in the skills `test/intent` folder and the filename s
 
 in the mycroft-core repository a couple of test scripts are available in the `test/integrationtests/skills/` folder. To run these, make sure the virtualenvironement for mycroft is activated. This is done by running `source .venv/bin/activate` from the mycroft-core folder.
 
+If you have an old installation the packages listed in `test-requirements.txt` might not have been installed when you ran `dev_setup.sh`. To make sure these are installed run `pip install -r test-requirements.txt`
+
 The test scripts are:
 
 `discover_test.py` - A pytest script to run all tests in a skills folder.
