@@ -105,7 +105,7 @@ We can write the following two test cases:
 
 and
 
-``test/intent/play.top.intent.json`:
+`test/intent/play.top.intent.json`:
 ```json
 {
   "utterance": "play the top five commodore remixes",
