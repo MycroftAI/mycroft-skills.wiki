@@ -69,7 +69,7 @@ The data is then passed to the `CPS_start()` method as an argument.
 
 ## CPS_start
 
-`CPS_start` simply starts the playback using the data and/or the phrase to determine what to play.
+`CPS_start` simply starts the playback using the data and/or the phrase to determine what to play. For convenience the `self.audioservice` obeject can be used to start playback or queue up tracks.
 
 ## Example
 
@@ -85,4 +85,50 @@ track_dict = {
     'boulder dash': 'http://remix.kwed.org/files/RKOfiles/Mahoney%20-%20BoulderDash%20(Commodore%2069%20mix).mp3',
     'garfield': 'http://remix.kwed.org/files/RKOfiles/Reyn%20Ouwehand%20-%20Garfield.mp3'
 }
+```
+
+
+To match from this list the `match_one` function in `mycroft.util.parse` can be used to fuzzy match one of the elements in the dict.
+
+First we add the import at the top of the file:
+
+```python
+from mycroft.util.parse import match_one
+```
+
+then we update the `CPS_match_query_phrase` method to use it to select the best match.
+
+```python
+    def CPS_match_query_phrase(self, phrase):
+        """ This method responds wether the skill can play the input phrase.
+
+            The method is invoked by the PlayBackControlSkill.
+
+            Returns: tuple (matched phrase(str),
+                            match level(CPSMatchLevel),
+                            optional data(dict))
+                     or None if no match was found.
+        """
+        # Get match and confidence
+        match, confidence = match_one(phrase, track_dict)
+        # If the confidence is high enough return a match
+        if confidence > 0.5:
+            return (match, CPSMatchLevel.TITLE, {"track": match})
+        # Otherwise return None
+        else:
+            return None
+```
+
+This will include the url of the selected file as "track" in the data received by the `CPS_start` method. Which simply becomes
+
+```python
+    def CPS_start(self, phrase, data):
+        """ Starts playback.
+
+            Called by the playback control skill to start playback if the
+            skill is selected (has the best match level)
+        """
+        # Retrieve the track url from the data
+        url = data['track']
+        self.audioservice.play(url)  # Send url to audioservice to start playback
 ```
