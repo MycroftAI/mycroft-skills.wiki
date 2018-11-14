@@ -1,0 +1,84 @@
+## Basics
+
+To interface with the playback control the skill will be based on the `CommonPlaySkill` class instead of the normal `MycroftSkill`. This skill also needs to implement two methods, `CPS_match_query_phrase` and `CPS_start`.
+
+The setup looks like this:
+
+```python
+from mycroft.skills.common_play_skill import CommonPlaySkill, CPSMatchLevel
+
+
+class TutorialSkill(CommonPlaySkill):
+    def CPS_match_query_phrase(self, phrase):
+        """ This method responds wether the skill can play the input phrase.
+
+            The method is invoked by the PlayBackControlSkill.
+
+            Returns: tuple (matched phrase(str),
+                            match level(CPSMatchLevel),
+                            optional data(dict))
+                     or None if no match was found.
+        """
+        return None
+
+    def CPS_start(self, phrase, data):
+        """ Starts playback.
+
+            Called by the playback control skill to start playback if the
+            skill is selected (has the best match level)
+        """
+        pass
+
+
+def create_skill():
+    return TutorialSkill()
+```
+
+
+## CPS_match_query_phrase
+
+The argument `phrase` is sent from the PlaybackControlSkill, and is the entire phrase said by the user with the play keyword stripped out. So if the user says "*Play something by Professor Elemental*" the `phrase` argument will contain "*something by Professor Elemental*".
+
+Using this phrase the skill developer should now determine if the skill can play this phrase and return the matched phrase and the confidence level. The confidence level is reported using the CPSMatchLevel enum type. Possible values are
+
+- CPSMatchLevel.EXACT (The input matches exact)
+- CPSMatchLevel.MULTI_KEY (The input contains multiple matches such as Artist and Album title)
+- CPSMatchLevel.TITLE (The phrase contains a matching title)
+- CPSMatchLevel.ARTIST (The phrase contains a matching artist)
+- CPSMatchLevel.CATEGORY (The phrase contains a category supported by the skill, Rock, bitpop, Podcast etc.)
+- CPSMatchLevel.GENERIC (Generic match, maybe contains the skill title but no media match)
+
+where `CPSMatchLevel.EXACT` is the greatest confidence and the `CPSMatchLevel.GENERIC` is lowest.
+
+Example:
+```python
+        return (matched_phrase, CPSMatchLevel.TITLE)
+```
+
+The method can also return data that will be needed when starting the playback. This is very useful if the skill can play a variety of things of various types. The data is added as a third element in the return tuple and has to be a simple python dict.
+
+Example:
+```python
+        data = {
+            "track": "my_music.mp3"
+        }
+        return (matched_phrase, CPSMatchLevel.TITLE, data)
+```
+
+The data is then passed to the `CPS_start()` method as an argument.
+
+## Example
+
+Let's fill in the blanks in the the above base and create a skill to play the best (according to yours truly, @forslund) Commodore 64 remixes!
+
+We add a nice safe data structure to the skill file:
+
+```python
+track_dict = {
+    'bomb jack': 'http://remix.kwed.org/files/RKOfiles/Chronblom%20-%20Bomb%20Jack%20subtune%206%20(violin%20version).mp3',
+    'druid': 'http://remix.kwed.org/files/RKOfiles/Revel%20Craft%20-%20Druid.mp3',
+    'crazy comets':  'http://remix.kwed.org/files/RKOfiles/Makke%20-%20Crazy%20Comets%20(Komet%20Non-Stop).mp3',
+    'boulder dash': 'http://remix.kwed.org/files/RKOfiles/Mahoney%20-%20BoulderDash%20(Commodore%2069%20mix).mp3',
+    'garfield': 'http://remix.kwed.org/files/RKOfiles/Reyn%20Ouwehand%20-%20Garfield.mp3'
+}
+```
