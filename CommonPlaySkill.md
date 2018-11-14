@@ -67,6 +67,10 @@ Example:
 
 The data is then passed to the `CPS_start()` method as an argument.
 
+## CPS_start
+
+`CPS_start` simply starts the playback using the data and/or the phrase to determine what to play.
+
 ## Example
 
 Let's fill in the blanks in the the above base and create a skill to play the best (according to yours truly, @forslund) Commodore 64 remixes!
