@@ -132,3 +132,5 @@ This will include the url of the selected file as "track" in the data received b
         url = data['track']
         self.audioservice.play(url)  # Send url to audioservice to start playback
 ```
+
+The complete source code can be found [here](https://github.com/forslund/common-play-tutorial)
