@@ -96,7 +96,7 @@ First we add the import at the top of the file:
 from mycroft.util.parse import match_one
 ```
 
-then we update the `CPS_match_query_phrase` method to use it to select the best match.
+then we update the `CPS_match_query_phrase` method to use it to select the best match. This fuzzy matching system will match strings that are close to one of the keys in the above *dict*. This means phrases like "play crazy comet" will be matched with a fairly high confidence despite not being the exact string in the dictionary.
 
 ```python
     def CPS_match_query_phrase(self, phrase):
