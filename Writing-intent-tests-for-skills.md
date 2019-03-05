@@ -65,7 +65,7 @@ class C64RemixSkill(MycroftSkill):
     """ Skill for playing Åke's favorite C64 Remixes. """
     def initialize(self):
         """ Connect to the mycroft audio service. """
-        self.audio_service = AudioService(self.emitter)
+        self.audio_service = AudioService(self.bus)
 
     @intent_handler(IntentBuilder('').require('Play').require('Best') \
                     .require('Commodore'))
